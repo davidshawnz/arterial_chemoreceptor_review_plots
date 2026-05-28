@@ -1,0 +1,1 @@
+export opencor_pythonshell_path="/Users/davidshaw/Software/OpenCOR-2024-04-02-macOS/pythonshell"

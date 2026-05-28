@@ -1,0 +1,17 @@
+chemo,condition,o2,co2,fr_perc
+CB,hypocapnia,450,30,2.3
+CB,hypocapnia,100.5,30,5.9
+CB,hypocapnia,68.4,30,14
+CB,hypocapnia,44.7,30,35.2
+CB,normocapnia,450,40,5.4
+CB,normocapnia,100.5,40,12.9
+CB,normocapnia,68.4,40,29
+CB,normocapnia,44.7,40,50.1
+CB,mild_hypercapnia,450,60,20.6
+CB,mild_hypercapnia,100.5,60,32.6
+CB,mild_hypercapnia,68.4,60,45.3
+CB,mild_hypercapnia,44.7,60,64.7
+CB,severe_hypercapnia,450,75,26.5
+CB,severe_hypercapnia,100.5,75,40
+CB,severe_hypercapnia,68.4,75,47.5
+CB,severe_hypercapnia,44.7,75,66.6

@@ -1,0 +1,1913 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<model name="arterial_chemoreceptors" xmlns="http://www.cellml.org/cellml/1.0#" xmlns:cellml="http://www.cellml.org/cellml/1.0#">
+    <!-- UNITS-->
+    <units name="per_s">
+        <unit exponent="-1" units="second"/>
+    </units>
+    <!-- ENVIRONMENT-->
+    <component name="environment">
+        <variable name="t" public_interface="out" units="second"/>
+        <!--//////////////////// blood gas partial pressures ////////////////////-->
+        <variable name="PaO2" units="dimensionless"/>
+        <variable name="PaCO2" units="dimensionless"/>
+        <variable initial_value="100" name="PaO2_base" public_interface="out" units="dimensionless"/>
+        <variable name="PaO2_sim" units="dimensionless"/>
+        <variable initial_value="40" name="PaCO2_base" public_interface="out" units="dimensionless"/>
+        <variable name="PaCO2_26_57_26" units="dimensionless"/>
+        <variable name="PaCO2_40_93" units="dimensionless"/>
+        <variable name="PaCO2_40_120_40_120" units="dimensionless"/>
+        <variable name="PaCO2_sim" units="dimensionless"/>
+        <variable initial_value="0" name="PcO2" public_interface="out" units="dimensionless"/>
+        <variable initial_value="0" name="PcCO2" public_interface="out" units="dimensionless"/>
+        <variable name="dot_PcO2" public_interface="out" units="dimensionless"/>
+        <variable name="dot_PcCO2" public_interface="out" units="dimensionless"/>
+        <variable initial_value="1" name="opt_O2_base" units="dimensionless"/>
+        <variable initial_value="0" name="opt_O2_sim" units="dimensionless"/>
+        <variable initial_value="1" name="opt_CO2_base" units="dimensionless"/>
+        <variable initial_value="0" name="opt_CO2_26_57_26" units="dimensionless"/>
+        <variable initial_value="0" name="opt_CO2_40_93" units="dimensionless"/>
+        <variable initial_value="0" name="opt_CO2_40_120_40_120" units="dimensionless"/>
+        <variable initial_value="0" name="opt_CO2_sim" units="dimensionless"/>
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>PaCO2_26_57_26</ci>
+                <piecewise>
+                    <piece>
+                        <cn cellml:units="dimensionless">57</cn>
+                        <apply>
+                            <and/>
+                            <apply>
+                                <gt/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">60</cn>
+                            </apply>
+                            <apply>
+                                <lt/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">100</cn>
+                            </apply>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">26</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaCO2_40_93</ci>
+                <piecewise>
+                    <piece>
+                        <cn cellml:units="dimensionless">93</cn>
+                        <apply>
+                            <gt/>
+                            <ci>t</ci>
+                            <cn cellml:units="second">60</cn>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">40</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaCO2_40_120_40_120</ci>
+                <piecewise>
+                    <piece>
+                        <cn cellml:units="dimensionless">120</cn>
+                        <apply>
+                            <and/>
+                            <apply>
+                                <gt/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">60</cn>
+                            </apply>
+                            <apply>
+                                <leq/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">90</cn>
+                            </apply>
+                        </apply>
+                    </piece>
+                    <piece>
+                        <cn cellml:units="dimensionless">120</cn>
+                        <apply>
+                            <gt/>
+                            <ci>t</ci>
+                            <cn cellml:units="second">106</cn>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">40</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaCO2_sim</ci>
+                <piecewise>
+                    <piece>
+                        <cn cellml:units="dimensionless">40</cn>
+                        <apply>
+                            <and/>
+                            <apply>
+                                <gt/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">117</cn>
+                            </apply>
+                            <apply>
+                                <leq/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">154</cn>
+                            </apply>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">120</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaO2_sim</ci>
+                <piecewise>
+                    <piece>
+                        <cn cellml:units="dimensionless">50</cn>
+                        <apply>
+                            <and/>
+                            <apply>
+                                <gt/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">117</cn>
+                            </apply>
+                            <apply>
+                                <leq/>
+                                <ci>t</ci>
+                                <cn cellml:units="second">154</cn>
+                            </apply>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">120</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaO2</ci>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <times/>
+                        <ci>opt_O2_base</ci>
+                        <ci>PaO2_base</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>opt_O2_sim</ci>
+                        <ci>PaO2_sim</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PaCO2</ci>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <times/>
+                        <ci>opt_CO2_base</ci>
+                        <ci>PaCO2_base</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>opt_CO2_26_57_26</ci>
+                        <ci>PaCO2_26_57_26</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>opt_CO2_40_93</ci>
+                        <ci>PaCO2_40_93</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>opt_CO2_40_120_40_120</ci>
+                        <ci>PaCO2_40_120_40_120</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>opt_CO2_sim</ci>
+                        <ci>PaCO2_sim</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <!-- physiological estimate at the capillary; this is the derivative and integral-->
+            <apply>
+                <eq/>
+                <ci>dot_PcO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless" type="e-notation">4<sep/>-9</cn>
+                        <apply>
+                            <minus/>
+                            <ci>PaO2</ci>
+                            <ci>PcO2</ci>
+                        </apply>
+                    </apply>
+                    <cn cellml:units="dimensionless" type="e-notation">1.4<sep/>-15</cn>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>PcO2</ci>
+                </apply>
+                <ci>dot_PcO2</ci>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>dot_PcCO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless" type="e-notation">4<sep/>-9</cn>
+                        <apply>
+                            <minus/>
+                            <ci>PaCO2</ci>
+                            <ci>PcCO2</ci>
+                        </apply>
+                    </apply>
+                    <cn cellml:units="dimensionless" type="e-notation">1.4<sep/>-15</cn>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>PcCO2</ci>
+                </apply>
+                <ci>dot_PcCO2</ci>
+            </apply>
+        </math>
+    </component>
+    <!-- MAPPINGS-->
+    <connection>
+        <map_components component_1="environment" component_2="ursino_2000"/>
+        <map_variables variable_1="t" variable_2="t"/>
+        <map_variables variable_1="PaO2" variable_2="PaO2"/>
+        <map_variables variable_1="PaCO2" variable_2="PaCO2"/>
+        <map_variables variable_1="PcO2" variable_2="PcO2"/>
+        <map_variables variable_1="PcCO2" variable_2="PcCO2"/>
+    </connection>
+    <connection>
+        <map_components component_1="environment" component_2="magosso_2001"/>
+        <map_variables variable_1="t" variable_2="t"/>
+        <map_variables variable_1="PaO2" variable_2="PaO2"/>
+        <map_variables variable_1="PaCO2" variable_2="PaCO2"/>
+        <map_variables variable_1="PcO2" variable_2="PcO2"/>
+        <map_variables variable_1="PcCO2" variable_2="PcCO2"/>
+    </connection>
+    <connection>
+        <map_components component_1="environment" component_2="ursino_2002"/>
+        <map_variables variable_1="t" variable_2="t"/>
+        <map_variables variable_1="PaO2" variable_2="PaO2"/>
+        <map_variables variable_1="PaCO2" variable_2="PaCO2"/>
+        <map_variables variable_1="PcO2" variable_2="PcO2"/>
+        <map_variables variable_1="PcCO2" variable_2="PcCO2"/>
+    </connection>
+    <connection>
+        <map_components component_1="environment" component_2="virkki_2007"/>
+        <map_variables variable_1="t" variable_2="t"/>
+        <map_variables variable_1="PaO2" variable_2="PaO2"/>
+        <map_variables variable_1="PaCO2" variable_2="PaCO2"/>
+    </connection>
+    <!--/////////////////////////// MODELS ///////////////////////////////////////////////-->
+    <!-- URSINO 2000 MODEL-->
+    <component name="ursino_2000">
+        <!-- CURRENTLY USING ARTERIAL, NOT CAPILLARY PARTIAL PRESSURES -->
+        <variable name="t" public_interface="in" units="second"/>
+        <variable name="PaO2" public_interface="in" units="dimensionless"/>
+        <variable name="PaCO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcCO2" public_interface="in" units="dimensionless"/>
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="17.07" name="f_ac_max" units="per_s"/>
+        <variable initial_value="1.16" name="f_ac_min" units="per_s"/>
+        <variable initial_value="45" name="PO2_mid" units="dimensionless"/>
+        <variable initial_value="29.27" name="k_ac" units="dimensionless"/>
+        <variable initial_value="2" name="tau_c" units="second"/>
+        <!--/////////////////// variables /////////////////////-->
+        <variable name="phi_ac" units="per_s"/>
+        <variable initial_value="0" name="f_ac" units="per_s"/>
+        <!--/////////////////// equations ////////////////////-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>phi_ac</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <plus/>
+                        <ci>f_ac_max</ci>
+                        <apply>
+                            <times/>
+                            <ci>f_ac_min</ci>
+                            <apply>
+                                <exp/>
+                                <apply>
+                                    <divide/>
+                                    <apply>
+                                        <minus/>
+                                        <ci>PaO2</ci>
+                                        <ci>PO2_mid</ci>
+                                    </apply>
+                                    <ci>k_ac</ci>
+                                </apply>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <exp/>
+                            <apply>
+                                <divide/>
+                                <apply>
+                                    <minus/>
+                                    <ci>PaO2</ci>
+                                    <ci>PO2_mid</ci>
+                                </apply>
+                                <ci>k_ac</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>f_ac</ci>
+                </apply>
+                <apply>
+                    <times/>
+                    <apply>
+                        <divide/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <ci>tau_c</ci>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <apply>
+                            <minus/>
+                            <ci>f_ac</ci>
+                        </apply>
+                        <ci>phi_ac</ci>
+                    </apply>
+                </apply>
+            </apply>
+        </math>
+    </component>
+    <!-- MAGOSSO 2001 MODEL-->
+    <component name="magosso_2001">
+        <!-- USING ARTERIAL, NOT CAPILLARY PARTIAL PRESSURES -->
+        <variable name="t" public_interface="in" units="second"/>
+        <variable name="PaO2" public_interface="in" units="dimensionless"/>
+        <variable name="PaCO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcCO2" public_interface="in" units="dimensionless"/>
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="12.3" name="f_ac_max" units="per_s"/>
+        <variable initial_value="0.835" name="f_ac_min" units="per_s"/>
+        <variable initial_value="45" name="PO2_mid" units="dimensionless"/>
+        <variable initial_value="40" name="PaCO2_n" units="dimensionless"/>
+        <variable initial_value="29.27" name="k_ac" units="dimensionless"/>
+        <variable initial_value="2" name="tau_c" units="second"/>
+        <variable initial_value="3" name="K_H" units="dimensionless"/>
+        <variable initial_value="1.4" name="f" units="dimensionless"/>
+        <!--/////////////////// variables /////////////////////-->
+        <variable name="K" units="dimensionless"/>
+        <variable name="phi_bar" units="per_s"/>
+        <variable initial_value="0" name="phi_ac" units="per_s"/>
+        <variable name="f_ac" units="per_s"/>
+        <!--/////////////////// equations ////////////////////-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>phi_bar</ci>
+                <apply>
+                    <times/>
+                    <apply>
+                        <divide/>
+                        <apply>
+                            <plus/>
+                            <ci>f_ac_max</ci>
+                            <apply>
+                                <times/>
+                                <ci>f_ac_min</ci>
+                                <apply>
+                                    <exp/>
+                                    <apply>
+                                        <divide/>
+                                        <apply>
+                                            <minus/>
+                                            <ci>PaO2</ci>
+                                            <ci>PO2_mid</ci>
+                                        </apply>
+                                        <ci>k_ac</ci>
+                                    </apply>
+                                </apply>
+                            </apply>
+                        </apply>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <exp/>
+                                <apply>
+                                    <divide/>
+                                    <apply>
+                                        <minus/>
+                                        <ci>PaO2</ci>
+                                        <ci>PO2_mid</ci>
+                                    </apply>
+                                    <ci>k_ac</ci>
+                                </apply>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <apply>
+                            <times/>
+                            <ci>K</ci>
+                            <apply>
+                                <ln/>
+                                <apply>
+                                    <divide/>
+                                    <ci>PaCO2</ci>
+                                    <ci>PaCO2_n</ci>
+                                </apply>
+                            </apply>
+                        </apply>
+                        <ci>f</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>K</ci>
+                <piecewise>
+                    <piece>
+                        <ci>K_H</ci>
+                        <apply>
+                            <gt/>
+                            <ci>PaO2</ci>
+                            <cn cellml:units="dimensionless">80</cn>
+                        </apply>
+                    </piece>
+                    <piece>
+                        <apply>
+                            <minus/>
+                            <ci>K_H</ci>
+                            <apply>
+                                <divide/>
+                                <apply>
+                                    <times/>
+                                    <cn cellml:units="dimensionless">1.2</cn>
+                                    <apply>
+                                        <minus/>
+                                        <cn cellml:units="dimensionless">80</cn>
+                                        <ci>PaO2</ci>
+                                    </apply>
+                                </apply>
+                                <cn cellml:units="dimensionless">30</cn>
+                            </apply>
+                        </apply>
+                        <apply>
+                            <and/>
+                            <apply>
+                                <lt/>
+                                <cn cellml:units="dimensionless">40</cn>
+                                <ci>PaO2</ci>
+                            </apply>
+                            <apply>
+                                <leq/>
+                                <ci>PaO2</ci>
+                                <cn cellml:units="dimensionless">80</cn>
+                            </apply>
+                        </apply>
+                    </piece>
+                    <piece>
+                        <apply>
+                            <minus/>
+                            <ci>K_H</ci>
+                            <cn cellml:units="dimensionless">1.6</cn>
+                        </apply>
+                        <apply>
+                            <leq/>
+                            <ci>PaO2</ci>
+                            <cn cellml:units="dimensionless">40</cn>
+                        </apply>
+                    </piece>
+                </piecewise>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>phi_ac</ci>
+                </apply>
+                <apply>
+                    <times/>
+                    <apply>
+                        <divide/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <ci>tau_c</ci>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <apply>
+                            <minus/>
+                            <ci>phi_ac</ci>
+                        </apply>
+                        <ci>phi_bar</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>f_ac</ci>
+                <piecewise>
+                    <piece>
+                        <ci>phi_ac</ci>
+                        <apply>
+                            <gt/>
+                            <ci>phi_ac</ci>
+                            <cn cellml:units="dimensionless">0</cn>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">0</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+        </math>
+    </component>
+    <!-- URSINO 2002 MODEL-->
+    <component name="ursino_2002">
+        <!-- USING CAPILLARY, NOT ARTERIAL PARTIAL PRESSURES -->
+        <variable name="t" public_interface="in" units="second"/>
+        <variable name="PaO2" public_interface="in" units="dimensionless"/>
+        <variable name="PaCO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcO2" public_interface="in" units="dimensionless"/>
+        <variable name="PcCO2" public_interface="in" units="dimensionless"/>
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="600" name="A" units="dimensionless"/>
+        <variable initial_value="10.18" name="B" units="dimensionless"/>
+        <variable initial_value="200" name="K_O2" units="dimensionless"/>
+        <variable initial_value="1.0" name="K_CO2" units="second"/>
+        <variable initial_value="0.36" name="C_t" units="dimensionless"/>
+        <variable initial_value="20" name="K_stat" units="per_s"/>
+        <variable initial_value="3.5" name="tau_ph" units="second"/>
+        <variable initial_value="600" name="tau_zh_val" units="second"/>
+        <variable initial_value="1" name="opt_tau_zh" units="dimensionless"/>
+        <variable name="tau_zh" units="second"/>
+        <variable initial_value="3.5" name="tau_pl" units="second"/>
+        <variable initial_value="45" name="K_dyn" units="per_s"/>
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>tau_zh</ci>
+                <apply>
+                    <times/>
+                    <ci>opt_tau_zh</ci>
+                    <ci>tau_zh_val</ci>
+                </apply>
+            </apply>
+        </math>
+        <!--//////////////////// variables ////////////////////-->
+        <!-- static response -->
+        <variable name="X_O2" units="dimensionless"/>
+        <variable name="phi_O2" units="per_s"/>
+        <variable name="phi_CO2" units="per_s"/>
+        <variable name="PHI" units="per_s"/>
+        <variable name="f_cstat" units="per_s"/>
+        <!-- dynamic response -->
+        <variable initial_value="0.0" name="phi_CO2_dyn" units="dimensionless"/>
+        <variable name="phi_bar_c" units="dimensionless"/>
+        <variable initial_value="0.0" name="phi_c" units="per_s"/>
+        <variable name="f_c" units="per_s"/>
+        <!-- ////////////////////// equations ////////////////////-->
+        <!-- static response-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>X_O2</ci>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <times/>
+                        <ci>A</ci>
+                        <apply>
+                            <minus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <ci>S_O2</ci>
+                        </apply>
+                    </apply>
+                    <ci>B</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>phi_O2</ci>
+                <apply>
+                    <times/>
+                    <ci>K_O2</ci>
+                    <apply>
+                        <minus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <exp/>
+                            <apply>
+                                <divide/>
+                                <apply>
+                                    <minus/>
+                                    <ci>X_O2</ci>
+                                </apply>
+                                <ci>K_O2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>phi_CO2</ci>
+                <apply>
+                    <times/>
+                    <ci>K_CO2</ci>
+                    <apply>
+                        <minus/>
+                        <ci>C_CO2</ci>
+                        <ci>C_t</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>PHI</ci>
+                <apply>
+                    <times/>
+                    <ci>phi_O2</ci>
+                    <ci>phi_CO2</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>f_cstat</ci>
+                <piecewise>
+                    <piece>
+                        <apply>
+                            <times/>
+                            <ci>K_stat</ci>
+                            <apply>
+                                <minus/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <apply>
+                                    <exp/>
+                                    <apply>
+                                        <divide/>
+                                        <apply>
+                                            <minus/>
+                                            <ci>PHI</ci>
+                                        </apply>
+                                        <ci>K_stat</ci>
+                                    </apply>
+                                </apply>
+                            </apply>
+                        </apply>
+                        <apply>
+                            <geq/>
+                            <ci>C_CO2</ci>
+                            <ci>C_t</ci>
+                        </apply>
+                    </piece>
+                    <piece>
+                        <cn cellml:units="dimensionless">0</cn>
+                        <apply>
+                            <lt/>
+                            <ci>C_CO2</ci>
+                            <ci>C_t</ci>
+                        </apply>
+                    </piece>
+                </piecewise>
+            </apply>
+            <!-- dynamic response-->
+            <!-- tau_ph * ode(phi_CO2_dyn, t) + phi_CO2_dyn = tau_zh * ode(C_CO2, t); (equation in the paper) -->
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>phi_CO2_dyn</ci>
+                </apply>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <times/>
+                            <ci>tau_zh</ci>
+                            <ci>dot_Cc_CO2</ci>
+                        </apply>
+                        <ci>phi_CO2_dyn</ci>
+                    </apply>
+                    <ci>tau_ph</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>phi_bar_c</ci>
+                <apply>
+                    <plus/>
+                    <ci>f_cstat</ci>
+                    <apply>
+                        <times/>
+                        <ci>K_dyn</ci>
+                        <apply>
+                            <minus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <exp/>
+                                <apply>
+                                    <divide/>
+                                    <apply>
+                                        <minus/>
+                                        <ci>phi_CO2_dyn</ci>
+                                    </apply>
+                                    <ci>K_dyn</ci>
+                                </apply>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <!-- tau_pl * ode(phi_c, t) + phi_c = phi_bar_c; (equation in the paper) -->
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>phi_c</ci>
+                </apply>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <ci>phi_bar_c</ci>
+                        <ci>phi_c</ci>
+                    </apply>
+                    <ci>tau_pl</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>f_c</ci>
+                <piecewise>
+                    <piece>
+                        <ci>phi_c</ci>
+                        <apply>
+                            <geq/>
+                            <ci>phi_c</ci>
+                            <cn cellml:units="dimensionless">0</cn>
+                        </apply>
+                    </piece>
+                    <piece>
+                        <cn cellml:units="dimensionless">0</cn>
+                        <apply>
+                            <lt/>
+                            <ci>phi_c</ci>
+                            <cn cellml:units="dimensionless">0</cn>
+                        </apply>
+                    </piece>
+                </piecewise>
+            </apply>
+        </math>
+        <!--///////////////////////////////////// dissociation curve ///////////////////////////////////////////////////////-->
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="0.3836" name="a_1" units="dimensionless"/>
+        <variable initial_value="0.03198" name="alpha_1" units="dimensionless"/>
+        <variable initial_value="1.819" name="a_2" units="dimensionless"/>
+        <variable initial_value="0.05591" name="alpha_2" units="dimensionless"/>
+        <variable initial_value="14.99" name="K_1" units="dimensionless"/>
+        <variable initial_value="0.008275" name="beta_1" units="dimensionless"/>
+        <variable initial_value="194.4" name="K_2" units="dimensionless"/>
+        <variable initial_value="0.03255" name="beta_2" units="dimensionless"/>
+        <variable initial_value="9.0" name="C_1" units="dimensionless"/>
+        <variable initial_value="0.204" name="C_O2_max" units="dimensionless"/>
+        <variable initial_value="86.11" name="C_2" units="dimensionless"/>
+        <variable initial_value="0.0227" name="Z" units="dimensionless"/>
+        <!--//////////////////// variables ////////////////////-->
+        <variable name="C_O2" units="dimensionless"/>
+        <variable name="F_O2" units="dimensionless"/>
+        <variable name="S_O2" units="dimensionless"/>
+        <variable name="C_CO2" units="dimensionless"/>
+        <variable name="F_CO2" units="dimensionless"/>
+        <variable initial_value="0" name="Sc_O2" units="dimensionless"/>
+        <variable initial_value="0" name="Cc_CO2" units="dimensionless"/>
+        <variable name="dot_Sc_O2" units="dimensionless"/>
+        <variable name="dot_Cc_CO2" units="dimensionless"/>
+        <!--//////////////////// equations ////////////////////-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>F_O2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>PaO2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>beta_1</ci>
+                                <ci>PaCO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>K_1</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>alpha_1</ci>
+                                <ci>PaCO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>F_CO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>PaCO2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>beta_2</ci>
+                                <ci>PaO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>K_2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>alpha_2</ci>
+                                <ci>PaO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>C_O2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>Z</ci>
+                        <ci>C_1</ci>
+                        <apply>
+                            <power/>
+                            <ci>F_O2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <power/>
+                            <ci>F_O2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>S_O2</ci>
+                <apply>
+                    <divide/>
+                    <ci>C_O2</ci>
+                    <ci>C_O2_max</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>C_CO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>Z</ci>
+                        <ci>C_2</ci>
+                        <apply>
+                            <power/>
+                            <ci>F_CO2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <power/>
+                            <ci>F_CO2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>dot_Sc_O2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless" type="e-notation">4<sep/>-9</cn>
+                        <apply>
+                            <minus/>
+                            <ci>S_O2</ci>
+                            <ci>Sc_O2</ci>
+                        </apply>
+                    </apply>
+                    <cn cellml:units="dimensionless" type="e-notation">1.4<sep/>-9</cn>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>Sc_O2</ci>
+                </apply>
+                <ci>dot_Sc_O2</ci>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>dot_Cc_CO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless" type="e-notation">4<sep/>-9</cn>
+                        <apply>
+                            <minus/>
+                            <ci>C_CO2</ci>
+                            <ci>Cc_CO2</ci>
+                        </apply>
+                    </apply>
+                    <cn cellml:units="dimensionless" type="e-notation">1.4<sep/>-10</cn>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>Cc_CO2</ci>
+                </apply>
+                <ci>dot_Cc_CO2</ci>
+            </apply>
+        </math>
+    </component>
+    <!-- VIRKKI 2007 MODEL-->
+    <component name="virkki_2007">
+        <variable name="t" public_interface="in" units="second"/>
+        <variable name="PaO2" public_interface="in" units="dimensionless"/>
+        <variable name="PaCO2" public_interface="in" units="dimensionless"/>
+        <!--//////////////////// inputs ////////////////////-->
+        <variable name="O_t_a" units="dimensionless"/>
+        <variable name="C_t_a" units="dimensionless"/>
+        <!--//////////////////// gas exchange ////////////////////-->
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="5e-10" name="F" units="dimensionless"/>
+        <!-- F = 4e-9 elsewhere -->
+        <variable initial_value="1e-9" name="V_e" units="dimensionless"/>
+        <variable initial_value="1e-9" name="V_i" units="dimensionless"/>
+        <variable initial_value="4.267e-9" name="R_o" units="dimensionless"/>
+        <variable initial_value="1.523e-9" name="R_c" units="dimensionless"/>
+        <variable initial_value="9.15e-11" name="M_O2" units="dimensionless"/>
+        <variable initial_value="9.15e-11" name="M_CO2" units="dimensionless"/>
+        <variable initial_value="7.13e-4" name="K_CO2" units="dimensionless"/>
+        <variable initial_value="6.31e-5" name="K_H" units="dimensionless"/>
+        <variable initial_value="100" name="f_1" units="dimensionless"/>
+        <variable initial_value="100" name="f_2" units="dimensionless"/>
+        <variable name="b_1" units="dimensionless"/>
+        <variable name="b_2" units="dimensionless"/>
+        <variable initial_value="1e-5" name="alpha_O2" units="dimensionless"/>
+        <variable initial_value="2.25e-4" name="alpha_CO2" units="dimensionless"/>
+        <!--//////////////////// variables ////////////////////-->
+        <variable initial_value="8.56" name="O_t_e" units="dimensionless"/>
+        <variable initial_value="21.5" name="C_t_e" units="dimensionless"/>
+        <variable name="o_e" units="dimensionless"/>
+        <variable name="c_e" units="dimensionless"/>
+        <variable initial_value="8.57e-2" name="o_i" units="dimensionless"/>
+        <variable initial_value="1.26" name="c_i" units="dimensionless"/>
+        <variable initial_value="14.2" name="b_i" units="dimensionless"/>
+        <variable initial_value="6.31e-5" name="a_i" units="dimensionless"/>
+        <variable initial_value="36.5" name="u_i" units="dimensionless"/>
+        <variable initial_value="36.5" name="w_i" units="dimensionless"/>
+        <!--//////////////////// equations ////////////////////-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>O_t_a</ci>
+                <ci>C_O2</ci>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>C_t_a</ci>
+                <ci>C_CO2</ci>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>o_e</ci>
+                <apply>
+                    <times/>
+                    <ci>P_O2_e</ci>
+                    <cn cellml:units="dimensionless">133.32</cn>
+                    <ci>alpha_O2</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>c_e</ci>
+                <apply>
+                    <times/>
+                    <ci>P_CO2_e</ci>
+                    <cn cellml:units="dimensionless">133.32</cn>
+                    <ci>alpha_CO2</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>b_1</ci>
+                <apply>
+                    <divide/>
+                    <ci>f_1</ci>
+                    <ci>K_CO2</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>b_2</ci>
+                <apply>
+                    <divide/>
+                    <ci>f_2</ci>
+                    <ci>K_H</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>O_t_e</ci>
+                </apply>
+                <apply>
+                    <minus/>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <divide/>
+                            <ci>F</ci>
+                            <ci>V_e</ci>
+                        </apply>
+                        <apply>
+                            <minus/>
+                            <ci>O_t_a</ci>
+                            <ci>O_t_e</ci>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <divide/>
+                            <ci>R_o</ci>
+                            <ci>V_e</ci>
+                        </apply>
+                        <apply>
+                            <minus/>
+                            <ci>o_e</ci>
+                            <ci>o_i</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>C_t_e</ci>
+                </apply>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <divide/>
+                            <ci>F</ci>
+                            <ci>V_e</ci>
+                        </apply>
+                        <apply>
+                            <minus/>
+                            <ci>C_t_a</ci>
+                            <ci>C_t_e</ci>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <divide/>
+                            <ci>R_c</ci>
+                            <ci>V_e</ci>
+                        </apply>
+                        <apply>
+                            <minus/>
+                            <ci>c_i</ci>
+                            <ci>c_e</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>o_i</ci>
+                </apply>
+                <apply>
+                    <minus/>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <divide/>
+                            <ci>R_o</ci>
+                            <ci>V_i</ci>
+                        </apply>
+                        <apply>
+                            <minus/>
+                            <ci>o_e</ci>
+                            <ci>o_i</ci>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <divide/>
+                        <ci>M_O2</ci>
+                        <ci>V_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>c_i</ci>
+                </apply>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <plus/>
+                            <apply>
+                                <times/>
+                                <apply>
+                                    <divide/>
+                                    <apply>
+                                        <minus/>
+                                        <ci>R_c</ci>
+                                    </apply>
+                                    <ci>V_i</ci>
+                                </apply>
+                                <apply>
+                                    <minus/>
+                                    <ci>c_i</ci>
+                                    <ci>c_e</ci>
+                                </apply>
+                            </apply>
+                            <apply>
+                                <divide/>
+                                <ci>M_CO2</ci>
+                                <ci>V_i</ci>
+                            </apply>
+                        </apply>
+                        <apply>
+                            <times/>
+                            <ci>f_1</ci>
+                            <ci>c_i</ci>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>b_1</ci>
+                        <ci>b_i</ci>
+                        <ci>a_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>b_i</ci>
+                </apply>
+                <apply>
+                    <minus/>
+                    <apply>
+                        <times/>
+                        <ci>f_1</ci>
+                        <ci>c_i</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>b_1</ci>
+                        <ci>b_i</ci>
+                        <ci>a_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>a_i</ci>
+                </apply>
+                <apply>
+                    <minus/>
+                    <apply>
+                        <plus/>
+                        <apply>
+                            <minus/>
+                            <apply>
+                                <times/>
+                                <ci>f_1</ci>
+                                <ci>c_i</ci>
+                            </apply>
+                            <apply>
+                                <times/>
+                                <ci>b_1</ci>
+                                <ci>b_i</ci>
+                                <ci>a_i</ci>
+                            </apply>
+                        </apply>
+                        <apply>
+                            <times/>
+                            <ci>f_2</ci>
+                            <ci>w_i</ci>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>b_2</ci>
+                        <ci>u_i</ci>
+                        <ci>a_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>u_i</ci>
+                </apply>
+                <apply>
+                    <minus/>
+                    <apply>
+                        <times/>
+                        <ci>f_2</ci>
+                        <ci>w_i</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>b_2</ci>
+                        <ci>u_i</ci>
+                        <ci>a_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <apply>
+                    <diff/>
+                    <bvar>
+                        <ci>t</ci>
+                    </bvar>
+                    <ci>w_i</ci>
+                </apply>
+                <apply>
+                    <plus/>
+                    <apply>
+                        <times/>
+                        <apply>
+                            <minus/>
+                            <ci>f_2</ci>
+                        </apply>
+                        <ci>w_i</ci>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>b_2</ci>
+                        <ci>u_i</ci>
+                        <ci>a_i</ci>
+                    </apply>
+                </apply>
+            </apply>
+        </math>
+        <!--//////////////////// dissociation / association curves ////////////////////-->
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="0.3836" name="a_1" units="dimensionless"/>
+        <variable initial_value="0.03198" name="alpha_1" units="dimensionless"/>
+        <variable initial_value="1.819" name="a_2" units="dimensionless"/>
+        <variable initial_value="0.05591" name="alpha_2" units="dimensionless"/>
+        <variable initial_value="14.99" name="K_1" units="dimensionless"/>
+        <variable initial_value="0.008275" name="beta_1" units="dimensionless"/>
+        <variable initial_value="194.4" name="K_2" units="dimensionless"/>
+        <variable initial_value="0.03255" name="beta_2" units="dimensionless"/>
+        <variable initial_value="9.0" name="C_1" units="dimensionless"/>
+        <variable initial_value="0.204" name="C_O2_max" units="dimensionless"/>
+        <variable initial_value="86.11" name="C_2" units="dimensionless"/>
+        <variable initial_value="0.0227" name="Z" units="dimensionless"/>
+        <!--//////////////////// variables ////////////////////-->
+        <variable name="C_O2" units="dimensionless"/>
+        <variable name="F_O2" units="dimensionless"/>
+        <variable name="S_O2" units="dimensionless"/>
+        <variable name="C_CO2" units="dimensionless"/>
+        <variable name="F_CO2" units="dimensionless"/>
+        <variable name="P_O2_e" units="dimensionless"/>
+        <variable name="P_CO2_e" units="dimensionless"/>
+        <variable name="r_1" units="dimensionless"/>
+        <variable name="r_2" units="dimensionless"/>
+        <variable name="s_1" units="dimensionless"/>
+        <variable name="s_2" units="dimensionless"/>
+        <variable name="D_1" units="dimensionless"/>
+        <variable name="D_2" units="dimensionless"/>
+        <!--//////////////////// association equations ////////////////////
+ for arterial input -->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>F_O2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>PaO2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>beta_1</ci>
+                                <ci>PaCO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>K_1</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>alpha_1</ci>
+                                <ci>PaCO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>F_CO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>PaCO2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>beta_2</ci>
+                                <ci>PaO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <ci>K_2</ci>
+                        <apply>
+                            <plus/>
+                            <cn cellml:units="dimensionless">1</cn>
+                            <apply>
+                                <times/>
+                                <ci>alpha_2</ci>
+                                <ci>PaO2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>C_O2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>C_1</ci>
+                        <apply>
+                            <power/>
+                            <ci>F_O2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <power/>
+                            <ci>F_O2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>S_O2</ci>
+                <apply>
+                    <divide/>
+                    <ci>C_O2</ci>
+                    <ci>C_O2_max</ci>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>C_CO2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <times/>
+                        <ci>C_2</ci>
+                        <apply>
+                            <power/>
+                            <ci>F_CO2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <power/>
+                            <ci>F_CO2</ci>
+                            <apply>
+                                <divide/>
+                                <cn cellml:units="dimensionless">1</cn>
+                                <ci>a_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <!--//////////////////// dissociation equations ////////////////////
+ for gas exchange site-->
+            <apply>
+                <eq/>
+                <ci>P_O2_e</ci>
+                <apply>
+                    <plus/>
+                    <ci>r_1</ci>
+                    <apply>
+                        <root/>
+                        <apply>
+                            <minus/>
+                            <apply>
+                                <power/>
+                                <ci>r_1</ci>
+                                <cn cellml:units="dimensionless">2</cn>
+                            </apply>
+                            <ci>s_1</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>P_CO2_e</ci>
+                <apply>
+                    <plus/>
+                    <ci>r_2</ci>
+                    <apply>
+                        <root/>
+                        <apply>
+                            <minus/>
+                            <apply>
+                                <power/>
+                                <ci>r_2</ci>
+                                <cn cellml:units="dimensionless">2</cn>
+                            </apply>
+                            <ci>s_2</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>r_1</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <minus/>
+                            <apply>
+                                <minus/>
+                                <apply>
+                                    <plus/>
+                                    <cn cellml:units="dimensionless">1</cn>
+                                    <apply>
+                                        <times/>
+                                        <ci>beta_1</ci>
+                                        <ci>D_2</ci>
+                                    </apply>
+                                </apply>
+                                <apply>
+                                    <times/>
+                                    <ci>beta_2</ci>
+                                    <ci>D_1</ci>
+                                </apply>
+                            </apply>
+                            <apply>
+                                <times/>
+                                <ci>alpha_1</ci>
+                                <ci>alpha_2</ci>
+                                <ci>D_1</ci>
+                                <ci>D_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless">2</cn>
+                        <apply>
+                            <plus/>
+                            <ci>beta_2</ci>
+                            <apply>
+                                <times/>
+                                <ci>alpha_2</ci>
+                                <ci>beta_1</ci>
+                                <ci>D_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>r_2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <minus/>
+                            <apply>
+                                <minus/>
+                                <apply>
+                                    <plus/>
+                                    <cn cellml:units="dimensionless">1</cn>
+                                    <apply>
+                                        <times/>
+                                        <ci>beta_2</ci>
+                                        <ci>D_1</ci>
+                                    </apply>
+                                </apply>
+                                <apply>
+                                    <times/>
+                                    <ci>beta_1</ci>
+                                    <ci>D_2</ci>
+                                </apply>
+                            </apply>
+                            <apply>
+                                <times/>
+                                <ci>alpha_2</ci>
+                                <ci>alpha_1</ci>
+                                <ci>D_2</ci>
+                                <ci>D_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <times/>
+                        <cn cellml:units="dimensionless">2</cn>
+                        <apply>
+                            <plus/>
+                            <ci>beta_1</ci>
+                            <apply>
+                                <times/>
+                                <ci>alpha_1</ci>
+                                <ci>beta_2</ci>
+                                <ci>D_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>s_1</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <plus/>
+                            <ci>D_1</ci>
+                            <apply>
+                                <times/>
+                                <ci>alpha_1</ci>
+                                <ci>D_1</ci>
+                                <ci>D_2</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <ci>beta_2</ci>
+                        <apply>
+                            <times/>
+                            <ci>alpha_2</ci>
+                            <ci>beta_1</ci>
+                            <ci>D_2</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>s_2</ci>
+                <apply>
+                    <divide/>
+                    <apply>
+                        <minus/>
+                        <apply>
+                            <plus/>
+                            <ci>D_2</ci>
+                            <apply>
+                                <times/>
+                                <ci>alpha_2</ci>
+                                <ci>D_2</ci>
+                                <ci>D_1</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                    <apply>
+                        <plus/>
+                        <ci>beta_1</ci>
+                        <apply>
+                            <times/>
+                            <ci>alpha_1</ci>
+                            <ci>beta_2</ci>
+                            <ci>D_1</ci>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>D_1</ci>
+                <apply>
+                    <times/>
+                    <ci>K_1</ci>
+                    <apply>
+                        <power/>
+                        <apply>
+                            <divide/>
+                            <ci>O_t_e</ci>
+                            <apply>
+                                <minus/>
+                                <ci>C_1</ci>
+                                <ci>O_t_e</ci>
+                            </apply>
+                        </apply>
+                        <ci>a_1</ci>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>D_2</ci>
+                <apply>
+                    <times/>
+                    <ci>K_2</ci>
+                    <apply>
+                        <power/>
+                        <apply>
+                            <divide/>
+                            <ci>C_t_e</ci>
+                            <apply>
+                                <minus/>
+                                <ci>C_2</ci>
+                                <ci>C_t_e</ci>
+                            </apply>
+                        </apply>
+                        <ci>a_2</ci>
+                    </apply>
+                </apply>
+            </apply>
+        </math>
+        <!--//////////////////// chemoreceptor ////////////////////-->
+        <!--//////////////////// constants ////////////////////-->
+        <variable initial_value="1.16e5" name="a_i_gain" units="dimensionless"/>
+        <variable initial_value="2.48e1" name="o_i_gain" units="dimensionless"/>
+        <variable initial_value="4.81e-5" name="a_i_nom" units="dimensionless"/>
+        <variable initial_value="1.11e-1" name="o_i_nom" units="dimensionless"/>
+        <variable initial_value="25" name="M" units="dimensionless"/>
+        <!--//////////////////// variables ////////////////////-->
+        <variable name="r" units="dimensionless"/>
+        <variable name="phi_ac" units="dimensionless"/>
+        <variable name="f_ac" units="dimensionless"/>
+        <!--//////////////////// equations ////////////////////-->
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+                <eq/>
+                <ci>r</ci>
+                <apply>
+                    <times/>
+                    <ci>a_i_gain</ci>
+                    <apply>
+                        <minus/>
+                        <ci>a_i</ci>
+                        <ci>a_i_nom</ci>
+                    </apply>
+                    <apply>
+                        <exp/>
+                        <apply>
+                            <times/>
+                            <apply>
+                                <minus/>
+                                <ci>o_i_gain</ci>
+                            </apply>
+                            <apply>
+                                <minus/>
+                                <ci>o_i</ci>
+                                <ci>o_i_nom</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>phi_ac</ci>
+                <apply>
+                    <times/>
+                    <ci>M</ci>
+                    <apply>
+                        <minus/>
+                        <cn cellml:units="dimensionless">1</cn>
+                        <apply>
+                            <exp/>
+                            <apply>
+                                <divide/>
+                                <apply>
+                                    <minus/>
+                                    <ci>r</ci>
+                                </apply>
+                                <ci>M</ci>
+                            </apply>
+                        </apply>
+                    </apply>
+                </apply>
+            </apply>
+            <apply>
+                <eq/>
+                <ci>f_ac</ci>
+                <piecewise>
+                    <piece>
+                        <ci>phi_ac</ci>
+                        <apply>
+                            <geq/>
+                            <ci>phi_ac</ci>
+                            <cn cellml:units="dimensionless">0</cn>
+                        </apply>
+                    </piece>
+                    <otherwise>
+                        <cn cellml:units="dimensionless">0</cn>
+                    </otherwise>
+                </piecewise>
+            </apply>
+        </math>
+    </component>
+</model>
